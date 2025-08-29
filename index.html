@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM FORM - Tambah Barang</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Form List Barang</h2>
+  <form id="formBarang">
+    <label>
+      Nama Barang : 
+      <input type="text" id="barang" placeholder="Nama Barang" required> 
+    </label><br>
+    <label>
+      Jumlah : 
+      <input type="number" id="jumlahBarang" placeholder="Jumlah" required min="1">
+    </label><br>
+    <button type="submit" id="tambah">Tambah</button>
+  </form>
+
+  <!-- List Barang -->
+  <h3>Daftar Barang:</h3>
+  <ul id="listBarang"></ul>
+
+  <script>
+    $(document).ready(function(){
+      // simpan elemen penting dengan const
+      const formBarang = document.getElementById("formBarang");
+      const inputBarang = document.getElementById("barang");
+      const inputJumlah = document.getElementById("jumlahBarang");
+      const btnTambah   = document.getElementById("tambah");
+      const listBarang  = document.getElementById("listBarang");
+
+      let itemEdit = null; // item yang sedang di-edit
+
+      // function buat item baru
+      function buatListItem(nama, jumlah) {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = `${nama} - ${jumlah}`;
+        li.appendChild(span);
+
+        // tombol edit
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.classList.add("btn", "edit");
+        editBtn.addEventListener("click", function(){
+          inputBarang.value = nama;
+          inputJumlah.value = jumlah;
+          itemEdit = li;
+          btnTambah.textContent = "Save Edit";
+        });
+        li.appendChild(editBtn);
+
+        // tombol remove
+        const removeBtn = document.createElement("button");
+        removeBtn.textContent = "Delete";
+        removeBtn.classList.add("btn", "remove");
+        removeBtn.addEventListener("click", function(){
+          if (removeBtn.textContent === "Delete") {
+            removeBtn.textContent = "Yakin Hapus?";
+            removeBtn.textContent.style.color = "grey";
+            removeBtn.style.color = "red";
+          } else {
+            if (itemEdit === li) { 
+              itemEdit = null;
+              btnTambah.textContent = "Tambah";
+            }
+            li.classList.add("fade-out");
+            setTimeout(() => li.remove(), 400);
+          }
+        });
+        li.appendChild(removeBtn);
+
+        return li;
+      }
+
+      // saat submit form
+      formBarang.addEventListener("submit", function(e){
+        e.preventDefault();
+
+        const barang = inputBarang.value.trim();
+        const jumlah = inputJumlah.value.trim();
+
+        if(barang === "" || jumlah === "" || jumlah <= 0) {
+          alert("Nama barang dan jumlah harus diisi dengan benar!");
+          return;
+        }
+
+        if(itemEdit) {
+          // update item
+          const span = itemEdit.querySelector("span");
+          span.textContent = `${barang} - ${jumlah}`;
+          
+          // update event listener untuk tombol edit dengan data baru
+          const editBtn = itemEdit.querySelector(".edit");
+          editBtn.replaceWith(editBtn.cloneNode(true));
+          const newEditBtn = itemEdit.querySelector(".edit");
+          newEditBtn.addEventListener("click", function(){
+            inputBarang.value = barang;
+            inputJumlah.value = jumlah;
+            itemEdit = itemEdit;
+            btnTambah.textContent = "Save Edit";
+          });
+
+          itemEdit = null;
+          btnTambah.textContent = "Tambah";
+        } else {
+          // tambah baru
+          const newItem = buatListItem(barang, jumlah);
+          listBarang.appendChild(newItem);
+        }
+
+        formBarang.reset();
+      });
+    });
+  </script>
+</body>
+</html>
